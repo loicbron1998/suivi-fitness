@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Suivi fitness</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-32.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json?v=3">
+<link rel="icon" type="image/png" href="icon-32.png?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <meta name="theme-color" content="#0a0b10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -318,7 +318,8 @@ body.wro{overflow:hidden}
 .rbars{display:grid;gap:6px;margin-top:8px}.rbars button{display:grid;grid-template-columns:74px 1fr 66px;align-items:center;gap:10px;font-size:13px;color:var(--mut);text-align:left}.rbars em{height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}.rbars u{display:block;height:100%;background:#2ee6ff;border-radius:4px}.rbars b{color:var(--ink);text-align:right}.ndl{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.75;margin-right:8px;vertical-align:middle}.ring0.ok{background:var(--acc);color:#000;font-size:34px;font-weight:900}
 .hring{width:84px;height:84px;flex:none}.hring .r0{fill:none;stroke:rgba(255,255,255,.1);stroke-width:7}.hring .r1{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:36px 36px}.hring text{fill:var(--ink);font:900 17px "Inter Tight",sans-serif;text-anchor:middle}.hring text.s{font:600 9px "Inter Tight",sans-serif;fill:var(--mut)}
 .ta{display:grid;grid-template-columns:1fr auto;gap:8px}.ta .btn{margin-top:14px}.ta .ghost{padding:0 16px}
-.wks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0}.wks button{display:grid;justify-items:center;gap:4px;padding:10px 0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:transform .15s}.wks button:active{transform:scale(.9)}
+.wkh{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 8px}.wkh b{font-size:15px;font-weight:800}.wkh small{font-size:13px;color:var(--mut)}
+.wks{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/7);gap:6px;margin:0 0 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.wks::-webkit-scrollbar{display:none}.wks .mon{scroll-snap-align:start}.wks .fut{opacity:.55}.wks button{display:grid;justify-items:center;gap:4px;padding:10px 0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:transform .15s}.wks button:active{transform:scale(.9)}
 .wks small{font-size:11px;color:var(--mut);font-weight:700}.wks span{font-weight:900;font-size:17px}.wks .done{background:rgba(255,164,0,.1);border-color:rgba(255,164,0,.35)}.wks .tdy{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.wks .dd{min-height:6px}
 .h3k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.h3k div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.h3k b{display:block;font:900 24px/1 "Inter Tight",sans-serif;letter-spacing:-.03em;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:2px}.h3k small{color:var(--mut);font-size:12px;font-weight:600}
 #cal .sec{margin-top:30px}
@@ -694,6 +695,12 @@ try{document.fonts?.ready.then(()=>fitT());addEventListener('resize',fitT)}catch
 function brk(){
  return `<p class="hint lgd2" style="margin-top:14px"><span><i class="ndl"></i>Muscu</span><span><i class="ndl" style="background:${RC};opacity:1"></i>Cardio</span></p>`;
 }
+const WKB=26,WKA=4;let wkPos=null;
+function wkSync(){const w=$('#wks');if(!w)return;const W=w.clientWidth+6,k=Math.round(w.scrollLeft/W)-WKB,m=addDays(monday(new Date()),7*k),a=iso(m),b=iso(addDays(m,7));
+ const n=sDays().filter(d=>d>=a&&d<b).length,c=CARD().filter(r=>r.d>=a&&r.d<b).length;
+ $('#wkLab').textContent=k===0?'Cette semaine':k===-1?'Semaine passée':k===1?'Semaine prochaine':`Semaine du ${m.getDate()} ${MOA[m.getMonth()]}${m.getFullYear()!==new Date().getFullYear()?' '+m.getFullYear():''}`;
+ $('#wkN').textContent=[n?n+' séance'+(n>1?'s':''):'',c?c+' cardio':''].filter(Boolean).join(' · ')||(a>today()?'à venir':'aucune activité')}
+function wkMount(){const w=$('#wks');if(!w)return;const W=w.clientWidth+6;w.scrollLeft=wkPos!=null?wkPos:WKB*W;wkSync();let tm;w.onscroll=()=>{wkPos=w.scrollLeft;clearTimeout(tm);tm=setTimeout(wkSync,60)}}
 function renderHome(){
  const t=today(),L=logsOn(t),gs=dayGroups(t),h=new Date().getHours(),m=monday(new Date()),wk=[...Array(7)].map((_,i)=>iso(addDays(m,i)));
  const done=wk.filter(isSess).length,goal=Math.max(3,Object.values(S.plan||{}).filter(a=>a&&a.length).length),days=sDays(),last=days.filter(d=>d<t).pop();
@@ -704,10 +711,11 @@ function renderHome(){
  <div class="today${L.length?' on':''}"><div class="tt"><div><small>${L.length?'séance du jour':"aujourd'hui"}</small><b>${L.length?esc(gs.map(gName).join(' + ')):'Prêt à t\'entraîner ?'}</b><p>${L.length?`${L.length} exercice${L.length>1?'s':''} · ${nS} séries`:last?`Dernière séance ${relD(last)||'le '+fmtD(last)}${dayGroups(last).length?' : '+esc(dayGroups(last).map(gName).join(' + ')):''}`:'Lance ta première séance.'}</p></div>
   <svg class="hring" viewBox="0 0 72 72" aria-label="${done} séances sur ${goal} cette semaine"><circle cx="36" cy="36" r="30" class="r0"/><circle cx="36" cy="36" r="30" class="r1" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-p)}"/><text x="36" y="37">${done}/${goal}</text><text x="36" y="51" class="s">semaine</text></svg></div>
   ${L.length?`<div class="ta"><button class="btn" id="hView">Voir la séance</button><button class="btn ghost" id="hAdd">+ Exercice</button></div>`:`<button class="btn" id="hStart">Commencer une séance</button>`}</div>
- <div class="wks">${wk.map((d,i)=>{const g=dayGroups(d);return `<button data-hd="${d}" class="${d===t?'tdy':''}${isSess(d)?' done':''}${cardOn(d).length?' run':''}" aria-label="${DAYS[i]} ${fmtD(d)}"><small>${'LMMJVSD'[i]}</small><span>${parse(d).getDate()}</span>${cDots(d,g,isSess(d),1)}</button>`}).join('')}</div>
- <div class="h3k"><div><b>${streak}</b><small>semaine${streak>1?'s':''} d'affilée</small></div><div><b>${mS}</b><small>séances ce mois</small></div><div><b>${fmtN(Math.round(mT/100)/10)} t</b><small>soulevées ce mois</small></div></div>
+ <div class="wkh"><b id="wkLab">Cette semaine</b><small id="wkN"></small></div>
+ <div class="wks" id="wks">${[...Array(WKB+WKA+1)].flatMap((_,w)=>[...Array(7)].map((_,i)=>iso(addDays(m,(w-WKB)*7+i)))).map((d,i)=>{const g=dayGroups(d);return `<button data-hd="${d}" class="${i%7?'':'mon '}${d===t?'tdy':''}${d>t?' fut':''}${isSess(d)?' done':''}${cardOn(d).length?' run':''}" aria-label="${DAYS[i%7]} ${fmtD(d)}"><small>${'LMMJVSD'[i%7]}</small><span>${parse(d).getDate()}</span>${cDots(d,g,isSess(d),1)}</button>`}).join('')}</div>
  ${wrTiles()}
  <h2 class="sec">calendrier</h2>`;
+ requestAnimationFrame(wkMount);
 }
 $('#home').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=today();
  if(b.id==='hView')openDay(t);else if(b.id==='hAdd'||b.id==='hStart')openAdd(t,{step:1});else if(b.dataset.hd)openDay(b.dataset.hd);else if(b.dataset.wr)openWrapped(b.dataset.wr)};
