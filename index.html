@@ -783,7 +783,9 @@ async function openShare(ds){
   if(b.closest('#shS')){si=[...b.parentNode.children].indexOf(b);return draw()}
   const img=$('#shImg'),name=img.dataset.n;
   if(b.id==='shGo'){try{const bl=await (await fetch(img.src)).blob(),f=new File([bl],name,{type:'image/png'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Ma séance'});return}}catch(err){if(err?.name==='AbortError')return}b.id='shDl'}
-  if(b.id==='shDl'||b.id==='shGo'){const a=document.createElement('a');a.href=img.src;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Image enregistrée')}}
+  if(b.id==='shDl'||b.id==='shGo'){let dl=null;try{dl=window.claude?.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]):null}catch(e){}
+   if(dl){try{const bl=await (await fetch(img.src)).blob();await dl.save({filename:name,data:bl});toast('Image enregistrée')}catch(err){if(err?.code==='declined')return;toast(err?.code==='host_unavailable'?'Enregistrement impossible ici : appuie longuement sur l\'image':'Appuie longuement sur l\'image pour l\'enregistrer')}return}
+   const a=document.createElement('a');a.href=img.src;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Image enregistrée')}}
 }
 /* ---------- Vue d'un jour ---------- */
 function openDay(ds){
