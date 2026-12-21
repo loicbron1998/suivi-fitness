@@ -344,6 +344,18 @@ body.wro{overflow:hidden}
 .stp{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;height:54px;overflow:hidden}.stp>button{height:100%;font-size:22px;font-weight:700;color:var(--acc)}.stp>button:active{background:rgba(255,164,0,.15)}
 .stp label{display:grid;justify-items:center;line-height:1}.stp input{border:0;background:transparent;min-height:0;height:30px;padding:0;text-align:center;font:900 20px "Inter Tight",sans-serif;width:100%}.stp small{font-size:10px;color:var(--mut);font-weight:700}
 .set .x{width:32px;height:32px;font-size:18px}
+.set{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 40px}.set .ok{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:17px;color:var(--mut)}.set.sdone .ok{background:var(--acc);border-color:var(--acc);color:#000;font-weight:900}
+.set.sdone .stp{opacity:.7}
+.set.drop{margin-left:18px;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 40px;padding-left:8px;border-left:2px solid var(--acc);margin-top:-2px}.set.drop .sn{font-size:16px;opacity:.8}.set.drop .stp{transform:scale(.94);transform-origin:left center}
+.sact{display:flex;gap:14px;margin:-2px 0 12px 30px}.sact button{font-size:13px;font-weight:700;color:var(--acc);padding:4px 0}.sact button+button{color:var(--mut)}
+.mtm{position:sticky;top:-1px;z-index:3;display:grid;grid-template-columns:48px 1fr auto auto;grid-template-rows:auto auto;gap:6px 8px;align-items:center;padding:10px 12px;margin:12px 0;border-radius:18px;background:rgba(20,21,28,.92);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mtm.run{border-color:rgba(255,164,0,.5)}.mtm.end{border-color:#4ade80;animation:mpulse 1s ease-in-out 3}
+@keyframes mpulse{50%{box-shadow:0 0 0 6px rgba(74,222,128,.25)}}
+.mtr{position:relative;width:48px;height:48px;grid-row:1}.mtr svg{width:48px;height:48px;transform:rotate(-90deg)}.mtr circle{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4}.mtr .pg{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:119.4;transition:stroke-dashoffset .25s linear}.mtm.end .pg{stroke:#4ade80}
+.mgo{position:absolute;inset:6px;border-radius:50%;background:var(--acc);color:#000;font-size:13px;font-weight:900}
+.mti small{display:block;font-size:11px;color:var(--mut);font-weight:700}.mti b{font:900 26px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.mtm>button{min-width:44px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:800;font-size:13px}
+.mpre{grid-column:1/-1;display:flex;gap:6px}.mpre button{flex:1;height:30px;border-radius:9px;font-size:12px;font-weight:800;color:var(--mut);background:rgba(255,255,255,.04)}.mpre .on{background:rgba(255,164,0,.18);color:var(--acc)}
 .bravo{text-align:center;padding:16px 0 4px}.bravo .ck{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;background:var(--acc);color:#000;display:grid;place-items:center;font-size:42px;font-weight:900;box-shadow:0 0 40px rgba(255,164,0,.45);animation:pop2 .5s cubic-bezier(.3,1.6,.5,1)}@keyframes pop2{from{transform:scale(.3)}}.bravo h2{font-size:34px;text-transform:lowercase}.prb{display:inline-block;background:var(--acc);color:#000;font-weight:800;padding:6px 12px;border-radius:99px}
 .segrow{display:flex;gap:8px;align-items:center;margin:12px 0 4px}.segrow .seg{flex:1;margin:0}
 .gtog{width:48px;height:48px;flex:none;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}.gtog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.gtog.on{background:var(--acc);color:#000;border-color:var(--acc)}
@@ -616,7 +628,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const logsOn=d=>S.logs.filter(l=>l.d===d);
 const cheatOn=()=>null;
-const setsTxt=l=>{const u=getEx(l.e)?.u;return l.sets.map(s=>u==='min'?`${fmtN(s.w)} km en ${s.r} min`:`${fmtN(s.w)}${u==='sec'?' kg × '+s.r+' s':'×'+s.r}`).join(' · ')};
+const setsTxt=l=>{const u=getEx(l.e)?.u;return l.sets.map((s,i)=>(s.dp&&i?' ↘ ':i?' · ':'')+(u==='min'?`${fmtN(s.w)} km en ${s.r} min`:`${fmtN(s.w)}${u==='sec'?' kg × '+s.r+' s':'×'+s.r}`)).join('')};
 const unitW=e=>e?.u==='min'?'km':'kg';
 const MET={max:l=>Math.max(...l.sets.map(s=>s.w)),rm:l=>Math.max(...l.sets.map(s=>s.w*(1+s.r/30))),vol:l=>l.sets.reduce((a,s)=>a+s.w*s.r,0)};
 
@@ -866,15 +878,17 @@ function openAdd(ds,st){
   body=`<h2><span class="pd" style="background:${GC[st.part][0]}"></span>${esc(gName(st.part))} : quel exercice ?</h2>
   ${st.part==='cardio'?`<h3 class="oth">Dehors</h3><div class="outl">${[['course','Course à pied dehors','Distance, temps, allure'],['marche','Marche dehors','Distance, temps, dénivelé'],['raquettes','Raquettes','Distance, temps, dénivelé']].map(([k,n,d])=>`<button class="ocard" data-out="${k}"><span class="ric">${RUNI}</span><span><b>${n}</b><small>${d}${runOn(ds).some(r=>r.k===k)?' · déjà noté ce jour ✓':''}</small></span><span class="chev">›</span></button>`).join('')}</div><h3 class="oth in">En salle</h3>`:''}<div class="exl">${exs.map(x=>{const L=S.logs.filter(l=>l.e===x.id).sort((a,b)=>a.d<b.d?1:-1),done=L.some(l=>l.d===ds);return `<button class="exc" data-pe="${esc(x.id)}">${fig(x)}<span><b>${esc(x.n)}</b>${INFO[x.id]?`<small class="lv">${INFO[x.id][0]} · ${INFO[x.id][6]}</small>`:`<small>${esc(x.eq||'')}</small>`}${done?'<small class="acc">Déjà fait ce jour ✓</small>':L[0]?`<small>Dernière fois : ${esc(setsTxt(L[0]).split(' · ').slice(0,2).join(' · '))}</small>`:''}</span></button>`}).join('')}</div>`}
  else if(t===3){
-  if(!st.draft){const pv=S.logs.filter(l=>l.e===st.ex&&l.d<=ds).sort((a,b)=>a.d<b.d?1:-1)[0];st.draft=pv?pv.sets.map(s=>({w:s.w,r:s.r})):[...Array(u==='min'?1:3)].map(()=>({w:u==='min'?5:'',r:u==='min'?30:u==='sec'?30:10}))}
+  if(!st.draft){const pv=S.logs.filter(l=>l.e===st.ex&&l.d<=ds).sort((a,b)=>a.d<b.d?1:-1)[0];st.draft=pv?pv.sets.map(s=>({w:s.w,r:s.r,...(s.dp?{dp:1}:{})})):[...Array(u==='min'?1:3)].map(()=>({w:u==='min'?5:'',r:u==='min'?30:u==='sec'?30:10}))}
   const all=S.logs.filter(l=>l.e===st.ex),prev=all.filter(l=>l.d<ds).sort((a,b)=>a.d<b.d?1:-1)[0],rec=all.length?Math.max(...all.map(MET.max)):0;
   const lw=u==='min'?'km':'kg',lr=u==='min'?'min':u==='sec'?'sec':'reps';
   body=`<h2>${esc(e.n)}</h2><div class="demo-fig">${fig(e,'big')}</div>${INFO[e.id]?`<details class="howto"><summary>Comment faire · ${INFO[e.id][6]}</summary>${info(e)}</details>`:''}
   <div class="facts"><span>Dernière fois${prev?' ('+fmtD(prev.d)+')':''}<b>${prev?esc(setsTxt(prev)):'—'}</b></span><span>Record<b>${rec?fmtN(rec)+' '+unitW(e):'—'}</b></span></div>
-  <div id="sets">${st.draft.map((s,i)=>`<div class="set"><span class="sn">${i+1}</span>
-   <div class="stp"><button data-st="w" data-d="-1" data-i="${i}" aria-label="Moins">−</button><label><input inputmode="decimal" data-i="${i}" data-k="w" value="${s.w}" placeholder="0" aria-label="${lw} série ${i+1}"><small>${lw}</small></label><button data-st="w" data-d="1" data-i="${i}" aria-label="Plus">+</button></div>
-   <div class="stp"><button data-st="r" data-d="-1" data-i="${i}" aria-label="Moins">−</button><label><input inputmode="numeric" data-i="${i}" data-k="r" value="${s.r}" placeholder="0" aria-label="${lr} série ${i+1}"><small>${lr}</small></label><button data-st="r" data-d="1" data-i="${i}" aria-label="Plus">+</button></div>
-   <button class="x" data-rm="${i}" aria-label="Retirer la série ${i+1}">×</button></div>`).join('')}</div>
+  <div class="mtm" id="mT"></div>
+  <div id="sets">${(()=>{let n=0;return st.draft.map((s,i)=>{if(!s.dp)n++;const nx=st.draft[i+1],last=!nx||!nx.dp;return `<div class="set${s.dp?' drop':''}${s.ok?' sdone':''}"><span class="sn">${s.dp?'↳':n}</span>
+   <div class="stp"><button data-st="w" data-d="-1" data-i="${i}" aria-label="Moins">−</button><label><input inputmode="decimal" data-i="${i}" data-k="w" value="${s.w}" placeholder="0" aria-label="${lw} ${s.dp?'dégressive':'série '+n}"><small>${lw}</small></label><button data-st="w" data-d="1" data-i="${i}" aria-label="Plus">+</button></div>
+   <div class="stp"><button data-st="r" data-d="-1" data-i="${i}" aria-label="Moins">−</button><label><input inputmode="numeric" data-i="${i}" data-k="r" value="${s.r}" placeholder="0" aria-label="${lr} ${s.dp?'dégressive':'série '+n}"><small>${lr}</small></label><button data-st="r" data-d="1" data-i="${i}" aria-label="Plus">+</button></div>
+   <button class="ok" data-ok="${i}" aria-label="${s.ok?'Série faite':'Valider la série et lancer le repos'}">${s.ok?'✓':'⏱'}</button></div>
+   ${last?`<div class="sact"><button data-dp="${i}">↘ Dégressive</button><button data-rm="${i}">Retirer${s.dp?' la dégressive':' la série'}</button></div>`:''}`}).join('')})()}</div>
   <button class="btn ghost" id="aAdd">+ Ajouter une série</button><button class="btn" id="aSave">Enregistrer</button>`}
  else{const sets=st.savedSets,best=Math.max(...sets.map(s=>s.w));
   body=`<div class="bravo"><div class="ck">✓</div><h2>bien joué !</h2><p><b>${esc(e.n)}</b><br>${esc(setsTxt({sets,e:e.id}))}</p>${st.pr?`<p class="prb">Nouveau record : ${fmtN(best)} ${unitW(e)}</p>`:''}</div>
@@ -892,9 +906,12 @@ function openAdd(ds,st){
   if(b.dataset.out)return openRunForm(ds,b.dataset.out);
   if(b.dataset.pe)return re({step:3,ex:b.dataset.pe,draft:null});
   if(b.dataset.st){const i=+b.dataset.i,k=b.dataset.st,inc=k==='w'?(u==='min'?STEP.km:STEP.w):(u==='min'?STEP.min:u==='sec'?STEP.sec:STEP.r),v=Math.max(0,Math.round((num(st.draft[i][k])+inc*b.dataset.d)*10)/10);st.draft[i][k]=v;const inp=sb.querySelector(`input[data-i="${i}"][data-k="${k}"]`);if(inp)inp.value=v;return}
-  if(b.dataset.rm){st.draft.splice(+b.dataset.rm,1);return re({keep:true})}
-  if(b.id==='aAdd'){const z=st.draft[st.draft.length-1]||{w:'',r:''};st.draft.push({w:z.w,r:z.r});return re({keep:true})}
-  if(b.id==='aSave'){const sets=st.draft.map(s=>({w:num(s.w),r:parseInt(s.r)||0})).filter(s=>s.r>0);if(!sets.length)return toast('Ajoute au moins une série');
+  if(b.dataset.rm){const i=+b.dataset.rm;if(st.draft[i].dp)st.draft.splice(i,1);else{let k=i+1;while(st.draft[k]?.dp)k++;st.draft.splice(i,k-i)}return re({keep:true})}
+  if(b.dataset.dp){const i=+b.dataset.dp,p=st.draft[i],w=num(p.w);st.draft.splice(i+1,0,{w:w?Math.max(0,Math.round(w*.8/2.5)*2.5):'',r:p.r,dp:1});return re({keep:true})}
+  if(b.dataset.ok){const i=+b.dataset.ok,x=st.draft[i];x.ok=!x.ok;if(x.ok){const nx=st.draft[i+1];if(!(nx&&nx.dp)){tStart(true);toast('Repos lancé · '+fmtT(T.dur))}}return re({keep:true})}
+  if(b.dataset.mt){const a=b.dataset.mt;if(a==='go')T.run?tPause():tStart(false);else if(a==='rs'){T.run=false;T.left=T.dur;$('#timer').classList.remove('done')}else if(a==='m')bump(-15);else if(a==='p')bump(15);else{T.dur=+a;S.rest=T.dur;save();if(T.run)T.end=Date.now()+T.dur*1000;else T.left=T.dur}renderTimer();return renderMini()}
+  if(b.id==='aAdd'){const z=[...st.draft].reverse().find(x=>!x.dp)||{w:'',r:''};st.draft.push({w:z.w,r:z.r});return re({keep:true})}
+  if(b.id==='aSave'){const sets=st.draft.map(s=>({w:num(s.w),r:parseInt(s.r)||0,...(s.dp?{dp:1}:{})})).filter(s=>s.r>0);if(sets[0]?.dp)delete sets[0].dp;if(!sets.length)return toast('Ajoute au moins une série');
    const prevRec=Math.max(0,...S.logs.filter(l=>l.e===st.ex&&l.d!==ds).map(MET.max));
    S.logs=S.logs.filter(l=>!(l.e===st.ex&&l.d===ds));S.logs.push({id:uid(),d:ds,e:st.ex,sets});save();renderCal();if(tab!=='cal')R[tab]?.();
    return re({step:4,savedSets:sets,pr:prevRec>0&&Math.max(...sets.map(s=>s.w))>prevRec})}
@@ -1014,7 +1031,11 @@ function renderTimer(){
  $('#sBtn').textContent=st?'Terminer':'Démarrer la séance';
 }
 setInterval(()=>{if(T.run){T.left=Math.max(0,(T.end-Date.now())/1000);if(T.left<=0){T.run=false;S.setN=(S.setN||1)+1;save();beep();try{navigator.vibrate?.([300,150,300,150,300])}catch(e){}$('#timer').classList.add('done');toast('Pause terminée – série suivante !')}}
- if(tab==='timer'||T.run||!$('#navT').hidden)renderTimer()},250);
+ if(tab==='timer'||T.run||!$('#navT').hidden)renderTimer();renderMini()},250);
+function renderMini(){const m=$('#mT');if(!m)return;const p=T.dur?T.left/T.dur:0,st=T.run?'run':T.left<=0?'end':T.left<T.dur?'pause':'idle';
+ if(!m.dataset.b){m.dataset.b=1;m.innerHTML=`<div class="mtr"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="pg" cx="22" cy="22" r="19"/></svg><button data-mt="go" class="mgo" aria-label="Démarrer ou mettre en pause le repos"></button></div><div class="mti"><small>Repos</small><b class="mtt"></b></div><button data-mt="m" aria-label="Moins 15 secondes">−15</button><button data-mt="p" aria-label="Plus 15 secondes">+15</button><div class="mpre">${[60,90,120,180].map(v=>`<button data-mt="${v}">${fmtT(v)}</button>`).join('')}</div>`}
+ m.className='mtm '+st;m.querySelector('.mtt').textContent=fmtT(T.left);m.querySelector('.pg').style.strokeDashoffset=119.4*(1-p);m.querySelector('.mgo').textContent=T.run?'❚❚':'▶';
+ m.querySelectorAll('.mpre button').forEach(b=>b.classList.toggle('on',+b.dataset.mt===T.dur))}
 $('#tMain').onclick=()=>T.run?tPause():tStart(false);
 $('#tReset').onclick=()=>{T.run=false;T.left=T.dur;$('#timer').classList.remove('done');renderTimer()};
 const bump=d=>{if(T.run){T.end+=d*1000;T.left=Math.max(0,(T.end-Date.now())/1000)}else T.left=Math.max(0,T.left+d);if(T.left>T.dur)T.dur=T.left;renderTimer()};
