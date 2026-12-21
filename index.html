@@ -138,6 +138,8 @@ svg text{fill:var(--mut);font:600 8px "Inter Tight",sans-serif}
 .demo{position:relative;display:block;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#1c1d24}
 .demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .demo img.b{animation:swap 2.6s infinite}
+.demo.ill{background:radial-gradient(120% 120% at 50% 30%,#23252e,#14151b 70%);border:1px solid rgba(255,255,255,.06)}.demo.ill img{object-fit:contain;padding:6% 8%;box-sizing:border-box}.demo.ill img:not(.b){animation:swapo 2.6s infinite}@keyframes swapo{0%,42%{opacity:1}50%,92%{opacity:0}}
+.demo:not(.ill) img{filter:grayscale(.85) contrast(1.05) brightness(.9)}
 @keyframes swap{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
 .demo i{position:absolute;left:8px;bottom:7px;display:flex;gap:4px}.demo u{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
 .demo u:first-child{animation:d1 2.6s infinite}.demo u:last-child{animation:d1 2.6s infinite reverse}
@@ -160,7 +162,7 @@ svg text{fill:var(--mut);font:600 8px "Inter Tight",sans-serif}
   <div class="ctx"><span>Séance du</span><input type="date" id="ctxIn" aria-label="Date de la séance"></div>
   <input id="exQ" type="search" placeholder="Rechercher un exercice" aria-label="Rechercher">
   <div class="exl" id="exList" style="margin-top:10px"></div>
-  <p class="hint" style="margin-top:14px">Photos des exercices : <a href="https://github.com/yuhonas/free-exercise-db" style="color:var(--acc)">free-exercise-db</a>, domaine public. Mannequin 3D : corps <a href="https://github.com/makehumancommunity/makehuman" style="color:var(--acc)">MakeHuman</a> (CC0).</p>
+  <p class="hint" style="margin-top:14px">Illustrations des exercices : <a href="https://github.com/everkinetic/data" style="color:var(--acc)">Everkinetic</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" style="color:var(--acc)">CC BY-SA 4.0</a>, recolorées. Photos (cardio, gainage…) : <a href="https://github.com/yuhonas/free-exercise-db" style="color:var(--acc)">free-exercise-db</a>, domaine public. Mannequin 3D : corps <a href="https://github.com/makehumancommunity/makehuman" style="color:var(--acc)">MakeHuman</a> (CC0).</p>
   <h3>Ajouter un exercice perso</h3>
   <div class="add"><input id="cName" placeholder="Nom de l'exercice"><select id="cGroup" aria-label="Muscle"></select></div>
   <button class="btn ghost" id="cAdd">Ajouter</button>
@@ -619,7 +621,8 @@ function info(e){const x=INFO[e.id];if(!x)return'';const[lv,ty,p,sec,steps,tip,r
  <ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="tip">${tip}</p></div>`}
 /* ---------- Démonstrations (photos free-exercise-db, domaine public) ---------- */
 const PICS=new Set(['epu','bfi','tvd','bfa','ecb','pi','tvs','tb','epc','vs','abi','dc','di','ec','po','dp','tr','rb','tv','th','sdt','dm','el','oi','fp','cb','cm','ci','ep','bf','db','sq','pr','fe','le','lc','sdr','ht','ab','md','ma','cr','pl','rj','rt','ct','velo','ram','ell','cor']);
-const fig=(e,cls='')=>PICS.has(e.id)?`<span class="demo ${cls}" role="img" aria-label="Démonstration : ${esc(e.n)}, départ puis arrivée"><img src="img/${e.id}_0.jpg" alt="" loading="lazy"><img class="b" src="img/${e.id}_1.jpg" alt="" loading="lazy"><i><u></u><u></u></i></span>`:body(e.p,e.s,'mini '+cls);
+const ILL=new Set('dc,di,ec,bfi,pi,po,dp,tr,rb,tv,tvs,tb,th,sdt,dm,el,oi,bfa,tvd,cb,cm,ci,ep,epc,epu,bf,db,sq,pr,vs,fe,le,lc,sdr,ab,md,ma,cr,abi,rj'.split(','));
+const fig=(e,cls='')=>ILL.has(e.id)?`<span class="demo ill ${cls}" role="img" aria-label="Démonstration : ${esc(e.n)}, départ puis arrivée"><img src="ill/${e.id}_0.svg" alt="" loading="lazy"><img class="b" src="ill/${e.id}_1.svg" alt="" loading="lazy"><i><u></u><u></u></i></span>`:PICS.has(e.id)?`<span class="demo ${cls}" role="img" aria-label="Démonstration : ${esc(e.n)}, départ puis arrivée"><img src="img/${e.id}_0.jpg" alt="" loading="lazy"><img class="b" src="img/${e.id}_1.jpg" alt="" loading="lazy"><i><u></u><u></u></i></span>`:body(e.p,e.s,'mini '+cls);
 window.__figObs=()=>{};
 
 const getEx=id=>allEx().find(e=>e.id===id);
