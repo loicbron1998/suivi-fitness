@@ -23,7 +23,7 @@ body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#151826 0%,transpare
 h1,h2,.num,.sum b,.figs b,.mt h1,.tc b,.sess b{font-family:"Inter Tight",sans-serif;font-weight:900;line-height:1;margin:0;letter-spacing:-.045em}
 h1{text-transform:uppercase;letter-spacing:-.02em}.tc b{text-transform:lowercase;}h1,.tc b{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
 .view:not([hidden]){animation:vin .38s cubic-bezier(.2,.9,.3,1.15)}@keyframes vin{from{opacity:0;transform:translateY(10px)}}
-h1{font-size:40px}h2{font-size:30px}
+h1{font-size:40px}h2{font-size:30px}#calTitle{font-size:26px;letter-spacing:.02em}
 h3{font-size:15px;font-weight:800;margin:22px 0 8px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -93,7 +93,7 @@ body:not([data-tab=cal]) .fab,body:not([data-tab=cal]) .fabs{display:none}
 .okb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-weight:700}.okb button{min-height:40px;padding:0 12px;border-radius:10px;background:var(--acc);color:var(--on);font-weight:700}
 .leg i{width:14px;height:14px;border-radius:10px;display:inline-block}
 #calSeg{margin:12px 0 0}
-.demo{font-size:13px;color:var(--mut);margin-top:14px}.demo button{text-decoration:underline;font-size:13px;color:var(--ink);min-height:32px}
+.dline{font-size:13px;color:var(--mut);margin-top:14px}.dline button{text-decoration:underline;font-size:13px;color:var(--ink);min-height:32px}
 </style>
 <section id="cal" class="view" hidden>
   <div id="home"></div>
@@ -103,7 +103,7 @@ body:not([data-tab=cal]) .fab,body:not([data-tab=cal]) .fabs{display:none}
   <button class="nowb" id="wNow" hidden>Revenir au mois en cours</button>
   <div class="sum" id="calSum"></div>
   <div id="calMonth"></div>
-  <p class="demo" id="demoLine"></p>
+  <p class="dline" id="demoLine" hidden></p>
 </section>
 <div class="fabs"><button class="fab2" id="calFilt" aria-label="Filtrer par mois et année"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button><button class="fab2 td" id="calToday" aria-label="Revenir à aujourd'hui"><small>auj.</small><b id="tdN"></b></button></div>
 <button class="fab" id="calPlus" aria-label="Ajouter une activité aujourd'hui"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button>
@@ -112,7 +112,15 @@ body:not([data-tab=cal]) .fab,body:not([data-tab=cal]) .fabs{display:none}
 <style>
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,164,0,.2);border-top-color:var(--acc);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #exMap,.pick3{position:relative}
-.b3{position:relative;width:100%;height:100%;touch-action:pan-y}.b3l{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--mut);font-size:14px;pointer-events:none}.b3 canvas{display:block;width:100%;height:100%;cursor:grab}
+.b3{position:relative;width:100%;height:100%;touch-action:pan-y;overflow:hidden;isolation:isolate}
+.b3 canvas{position:relative;z-index:2}
+.b3bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:#0a0b10}
+.b3bg::before{content:"";position:absolute;inset:-30px;background:url(img/ct_0.jpg) 50% 20%/cover;filter:blur(5px) grayscale(.4) brightness(.5) contrast(1.15);transform:scaleX(-1)}
+.b3bg::after{content:"";position:absolute;inset:0;background:
+ radial-gradient(42% 46% at 50% 42%,rgba(255,170,60,.22),transparent 70%),
+ linear-gradient(180deg,rgba(10,11,16,.25) 0%,rgba(10,11,16,0) 30%,rgba(10,11,16,.55) 68%,#0a0b10 100%),
+ radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(5,6,9,.85) 100%);mix-blend-mode:normal}
+.b3bg i{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,164,0,.10),transparent 30%,transparent 70%,rgba(46,230,255,.06));mix-blend-mode:screen}.b3l{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--mut);font-size:14px;pointer-events:none}.b3 canvas{display:block;width:100%;height:100%;cursor:grab}
 #exMap{height:min(92vw,440px);padding:0;overflow:hidden;background:radial-gradient(60% 70% at 50% 45%,rgba(255,164,0,.12),transparent 70%),var(--card)}
 .pick3{height:min(92vw,400px);padding:0!important;overflow:hidden;margin:0 0 8px!important;background:radial-gradient(60% 70% at 50% 45%,rgba(255,164,0,.12),transparent 70%),var(--bg)!important}
 #exMap>svg,.pick3>svg{height:100%;width:auto;margin:0 auto}
@@ -661,7 +669,7 @@ function renderCal(){
  $('#calSum').innerHTML=`<div><b>${ses}</b><small>séances</small></div><div class="rk"><b>${fmtN(Math.round(rkm*10)/10)}</b><small>km · ${rM.length} cardio</small></div><div><b>${fmtN(Math.round(ton/100)/10)}</b><small>tonnes soulevées</small></div>`;
  $('#calMonth').innerHTML=`<div class="mg hd">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mg">${cells}</div>
  ${brk()}`;
- $('#demoLine').innerHTML=S.demo?`Données d'exemple pré-remplies pour la démo. <button id="clrDemo">Tout effacer et commencer</button>`:'Tes données restent sur cet appareil.';
+ $('#demoLine').innerHTML=S.demo?`Données d'exemple pré-remplies pour la démo. <button id="clrDemo">Tout effacer et commencer</button>`:'';$('#demoLine').hidden=!S.demo;
 }
 {let x0=null;const cm=$('#calMonth');cm.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});cm.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)slide(dx<0?1:-1)})}
 $('#calMonth').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDay(b.dataset.d)};
@@ -782,7 +790,7 @@ function load3(){if(B3.ok!==null)return B3.ok;B3.ok=(async()=>{if(!window.THREE&
 const RG=[null,'pecs','dos','epaules','biceps','triceps','jambes','fessiers','mollets','abdos'];
 function build3(){
  const T3=THREE,wrap=document.createElement('div');wrap.className='b3';
- const cv=document.createElement('canvas');cv.setAttribute('aria-label','Mannequin 3D : glisse pour tourner, touche un muscle pour le choisir');wrap.appendChild(cv);
+ const cv=document.createElement('canvas');cv.setAttribute('aria-label','Mannequin 3D : glisse pour tourner, touche un muscle pour le choisir');wrap.insertAdjacentHTML('beforeend','<div class="b3bg" aria-hidden="true"><i></i></div>');wrap.appendChild(cv);
  let rnd;try{rnd=new T3.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return null}
  rnd.setPixelRatio(Math.min(2,devicePixelRatio||1));rnd.outputEncoding=T3.sRGBEncoding;
  const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(26,1,.1,50);cam.position.set(0,1.0,4.4);cam.lookAt(0,.92,0);
@@ -799,53 +807,13 @@ function build3(){
  mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','float rim=pow(1.0-abs(dot(normalize(normal),normalize(vViewPosition))),2.6);gl_FragColor.rgb+=vec3(1.0,0.62,0.05)*rim*0.32;\n#include <dithering_fragment>')};
  const mesh=new T3.Mesh(geo,mat);geo.computeBoundingBox();const bb=geo.boundingBox;mesh.position.z=-(bb.min.z+bb.max.z)/2;
  const holder=new T3.Group();holder.add(mesh);sc.add(holder);
- {const tx=(w,h,f,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;if(rx){t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(rx,ry)}t.anisotropy=4;return t};
-  const noise=(x,w,h,a,n)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,0'},${Math.random()*a})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}};
-  const M=(c,r,m,o)=>new T3.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o||{}));
-  const add=(g,m,x,y,z,rx,ry,rz)=>{const o=new T3.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);sc.add(o);return o};
-  sc.fog=new T3.Fog(0x0a0b10,4.6,9);
-  // mur béton
-  const wallT=tx(512,256,(x,w,h)=>{x.fillStyle='#1b1c21';x.fillRect(0,0,w,h);noise(x,w,h,.08,9000);x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=2;for(let i=0;i<=w;i+=128){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}x.beginPath();x.moveTo(0,h*.5);x.lineTo(w,h*.5);x.stroke();
-   x.fillStyle='rgba(0,0,0,.35)';for(let i=64;i<w;i+=128)for(const yy of[h*.18,h*.82]){x.beginPath();x.arc(i,yy,3,0,7);x.fill()}
-   x.fillStyle='#b97800';x.fillRect(0,h*.72,w,h*.016);x.fillStyle='rgba(255,164,0,.18)';x.fillRect(0,h*.75,w,h*.006)},2,1);
-  add(new T3.PlaneGeometry(9,4.5),M(0x9a9aa0,.95,0,{map:wallT}),0,2.0,-2.4);
-  // sol caoutchouc
-  const floT=tx(256,256,(x,w,h)=>{x.fillStyle='#16171b';x.fillRect(0,0,w,h);noise(x,w,h,.12,6000);x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.strokeRect(0,0,w,h)},6,6);
-  add(new T3.PlaneGeometry(10,10),M(0xffffff,.95,0,{map:floT}),0,-.03,0,-Math.PI/2);
-  // plateforme d'haltérophilie
-  const wood=tx(256,256,(x,w,h)=>{x.fillStyle='#5a3d22';x.fillRect(0,0,w,h);for(let i=0;i<h;i+=32){x.fillStyle=`hsl(28,${35+Math.random()*10}%,${20+Math.random()*7}%)`;x.fillRect(0,i,w,30);for(let k=0;k<40;k++){x.strokeStyle='rgba(0,0,0,.18)';x.beginPath();const yy=i+Math.random()*30;x.moveTo(0,yy);x.bezierCurveTo(w*.3,yy+3,w*.6,yy-3,w,yy);x.stroke()}}});
-  add(new T3.BoxGeometry(1.7,.03,1.3),M(0x08090b,.9,0),0,-.015,.1);
-  add(new T3.BoxGeometry(.8,.031,1.3),M(0xb0b0b0,.6,0,{map:wood}),0,-.015,.1);
-  // rack à squat (gauche)
-  const steel=M(0x23252c,.4,.75),chrome=M(0xb9bec6,.22,1),blk=M(0x111214,.7,.1),orn=M(0xffa400,.45,.2,{emissive:0x3a2200});
-  for(const xx of[-2.05,-1.15])for(const zz of[-2.1,-1.35])add(new T3.BoxGeometry(.07,2.3,.07),steel,xx,1.12,zz);
-  for(const zz of[-2.1,-1.35])add(new T3.BoxGeometry(.97,.07,.07),steel,-1.6,2.25,zz);
-  for(const xx of[-2.05,-1.15])add(new T3.BoxGeometry(.07,.07,.82),steel,xx,2.25,-1.72);
-  for(const xx of[-2.05,-1.15])for(let k=0;k<14;k++)add(new T3.BoxGeometry(.012,.012,.072),blk,xx+(xx<-1.6?.036:-.036),.35+k*.12,-1.35);
-  for(const xx of[-2.05,-1.15])add(new T3.BoxGeometry(.09,.06,.12),orn,xx,1.28,-1.3);
-  const bar=add(new T3.CylinderGeometry(.014,.014,2.2,12),chrome,-1.6,1.33,-1.3,0,0,Math.PI/2);
-  for(const sx of[-1,1]){add(new T3.CylinderGeometry(.025,.025,.42,12),chrome,-1.6+sx*.89,1.33,-1.3,0,0,Math.PI/2);
-   for(let k=0;k<3;k++){const r=[.23,.23,.16][k];add(new T3.CylinderGeometry(r,r,.045,40),k<2?blk:orn,-1.6+sx*(.76+k*.05),1.33,-1.3,0,0,Math.PI/2)}}
-  // banc
-  add(new T3.BoxGeometry(.3,.07,1.1),M(0x1a1b20,.6,0),-1.6,.44,-1.0);add(new T3.BoxGeometry(.06,.4,.06),steel,-1.6,.2,-.55);add(new T3.BoxGeometry(.06,.4,.06),steel,-1.6,.2,-1.45);add(new T3.BoxGeometry(.4,.04,.06),steel,-1.6,.02,-.55);
-  // rack d'haltères (droite)
-  const dRack=new T3.Group();dRack.position.set(1.55,0,-1.5);dRack.rotation.y=-.35;sc.add(dRack);
-  const dAdd=(g,m,x,y,z,rx,rz)=>{const o=new T3.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx||0,0,rz||0);dRack.add(o)};
-  for(const xx of[-.8,.8])for(const zz of[-.2,.2])dAdd(new T3.BoxGeometry(.05,.95,.05),steel,xx,.47,zz);
-  for(const [yy,zz] of[[.5,.12],[.88,-.12]]){dAdd(new T3.BoxGeometry(1.65,.04,.34),steel,0,yy,zz,-.18);
-   for(let k=0;k<7;k++){const r=.05+k*.006,x0=-.68+k*.225;dAdd(new T3.CylinderGeometry(.012,.012,.16,8),chrome,x0,yy+.07,zz,Math.PI/2);for(const s2 of[-1,1])dAdd(new T3.CylinderGeometry(r,r,.07,6),k%3===2?orn:blk,x0,yy+.07,zz+s2*.115,Math.PI/2)}}
-  // disques contre le mur
-  for(let k=0;k<4;k++){const r=.23-k*.03;add(new T3.CylinderGeometry(r,r,.05,40),k===1?orn:blk,2.35-k*.06,r-.01,-2.25+k*.06,Math.PI/2-.12,0,0)}
-  // kettlebells
-  for(let k=0;k<3;k++){const g=new T3.Group();g.position.set(.95+k*.3,0,-.75-k*.05);const sz=.09+k*.015;const bm=new T3.Mesh(new T3.SphereGeometry(sz,24,16),k===2?orn:blk);bm.position.y=sz;g.add(bm);const hd=new T3.Mesh(new T3.TorusGeometry(sz*.62,sz*.14,10,24,Math.PI),blk);hd.position.y=sz*1.75;g.add(hd);sc.add(g)}
-  // néons
-  const neo=new T3.MeshBasicMaterial({color:0xffc566});
-  add(new T3.CylinderGeometry(.025,.025,3.2,12),neo,0,2.12,-2.35,0,0,Math.PI/2);
-  for(const xx of[-3.1,3.1])add(new T3.CylinderGeometry(.02,.02,1.6,12),new T3.MeshBasicMaterial({color:0xffa400}),xx,1.2,-2.35);
-  const glowT=tx(128,128,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,180,60,.55)');g.addColorStop(1,'rgba(255,164,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
-  const glow=new T3.Mesh(new T3.PlaneGeometry(4.6,1.1),new T3.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:T3.AdditiveBlending}));glow.position.set(0,2.08,-2.33);sc.add(glow);
-  const pl=new T3.PointLight(0xffa64a,1.6,5.5,2);pl.position.set(0,2.2,-1.9);sc.add(pl);
-  const pl2=new T3.PointLight(0xffffff,.6,6,2);pl2.position.set(0,2.6,1.2);sc.add(pl2)}
+ {const tx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;return t};
+  const shT=tx(256,256,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.45,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+  const sh=new T3.Mesh(new T3.PlaneGeometry(1.5,1.1),new T3.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.001;sc.add(sh);
+  const diskT=tx(512,512,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(40,36,30,.95)');g.addColorStop(.55,'rgba(22,22,28,.75)');g.addColorStop(1,'rgba(10,11,16,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+   x.strokeStyle='rgba(255,164,0,.22)';x.lineWidth=2;x.beginPath();x.arc(w/2,h/2,w*.3,0,7);x.stroke();x.strokeStyle='rgba(255,255,255,.06)';x.beginPath();x.arc(w/2,h/2,w*.4,0,7);x.stroke()});
+  const disk=new T3.Mesh(new T3.CircleGeometry(1.6,64),new T3.MeshBasicMaterial({map:diskT,transparent:true,depthWrite:false}));disk.rotation.x=-Math.PI/2;disk.renderOrder=-1;sc.add(disk);
+  const pl=new T3.PointLight(0xffa64a,1.1,5,2);pl.position.set(0,2.4,-1.6);sc.add(pl)}
  {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,164,0,.55)');g.addColorStop(.35,'rgba(255,164,0,.18)');g.addColorStop(1,'rgba(255,164,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);x.strokeStyle='rgba(255,190,80,.8)';x.lineWidth=3;x.beginPath();x.arc(128,128,84,0,7);x.stroke();
   const gm=new T3.Mesh(new T3.PlaneGeometry(1.3,1.3),new T3.MeshBasicMaterial({map:new T3.CanvasTexture(c),transparent:true,depthWrite:false}));gm.rotation.x=-Math.PI/2;gm.position.set(0,.004,.05);sc.add(gm)}
  let ry=-.35,dn=null,mv=0,idle=0,hov=null;const ray=new T3.Raycaster(),v2=new T3.Vector2();
