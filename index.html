@@ -631,8 +631,8 @@ function info(e){const x=INFO[e.id];if(!x)return'';const[lv,ty,p,sec,steps,tip,r
  <p class="mus"><b>Muscles :</b> ${p}${sec?` <em>· ${sec}</em>`:''}</p>
  <ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="tip">${tip}</p></div>`}
 /* ---------- Démonstrations (photos free-exercise-db, domaine public) ---------- */
-const PICS=new Set(['epu','bfi','tvd','bfa','ecb','pi','tvs','tb','epc','vs','abi','dc','di','ec','po','dp','tr','rb','tv','th','sdt','dm','el','oi','fp','cb','cm','ci','ep','bf','db','sq','pr','fe','le','lc','sdr','ht','ab','md','ma','cr','pl','rj','rt','ct','velo','ram','ell','cor']);
-const ILL=new Set('rmc,dc,di,ec,bfi,pi,po,dp,tr,rb,tv,tvs,tb,th,sdt,dm,el,oi,bfa,tvd,cb,cm,ci,ep,epc,epu,bf,db,sq,pr,vs,fe,le,lc,sdr,ab,md,ma,cr,abi,rj'.split(','));
+const PICS=new Set(['rmc','epu','bfi','tvd','bfa','ecb','pi','tvs','tb','epc','vs','abi','dc','di','ec','po','dp','tr','rb','tv','th','sdt','dm','el','oi','fp','cb','cm','ci','ep','bf','db','sq','pr','fe','le','lc','sdr','ht','ab','md','ma','cr','pl','rj','rt','ct','velo','ram','ell','cor']);
+const ILL=new Set('dc,di,ec,bfi,pi,po,dp,tr,rb,tv,tvs,tb,th,sdt,dm,el,oi,bfa,tvd,cb,cm,ci,ep,epc,epu,bf,db,sq,pr,vs,fe,le,lc,sdr,ab,md,ma,cr,abi,rj'.split(','));
 const fig=(e,cls='')=>ILL.has(e.id)?`<span class="demo ill ${cls}" role="img" aria-label="Démonstration : ${esc(e.n)}, départ puis arrivée"><img src="ill/${e.id}_0.svg" alt="" loading="lazy"><img class="b" src="ill/${e.id}_1.svg" alt="" loading="lazy"><i><u></u><u></u></i></span>`:PICS.has(e.id)?`<span class="demo ${cls}" role="img" aria-label="Démonstration : ${esc(e.n)}, départ puis arrivée"><img src="img/${e.id}_0.jpg" alt="" loading="lazy"><img class="b" src="img/${e.id}_1.jpg" alt="" loading="lazy"><i><u></u><u></u></i></span>`:body(e.p,e.s,'mini '+cls);
 window.__figObs=()=>{};
 
